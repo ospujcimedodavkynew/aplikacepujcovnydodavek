@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { supabase } from '../services/supabaseClient';
 import type { AuthSession } from '@supabase/supabase-js';
@@ -19,12 +18,10 @@ export const CustomerAuthProvider: React.FC<{ children: ReactNode }> = ({ childr
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Fully updated to Supabase v2 API.
   useEffect(() => {
     const checkSession = async () => {
         const { data: { session } } = await supabase.auth.getSession();
         setSession(session);
-        // Loading is handled in the profile fetching effect.
     };
 
     checkSession();
@@ -58,8 +55,7 @@ export const CustomerAuthProvider: React.FC<{ children: ReactNode }> = ({ childr
             }
         } else {
             setCustomer(null);
-            // Only stop loading if the session check has already completed (is not undefined).
-            if (session !== undefined) {
+            if (session !== undefined) { 
               setLoading(false);
             }
         }

@@ -25,13 +25,14 @@ const FleetPage: React.FC = () => {
   const handleAddVehicle = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    // FIX: Corrected property names to snake_case for submission.
     const newVehicle = {
       make: formData.get('make') as Vehicle['make'],
       model: formData.get('model') as Vehicle['model'],
-      licensePlate: formData.get('licensePlate') as string,
+      license_plate: formData.get('licensePlate') as string,
       year: Number(formData.get('year')),
       vin: formData.get('vin') as string,
-      stkDueDate: formData.get('stkDueDate') as string,
+      stk_due_date: formData.get('stkDueDate') as string,
     };
     addVehicle(newVehicle);
     setAddModalOpen(false);
@@ -49,7 +50,8 @@ const FleetPage: React.FC = () => {
     };
     addServiceRecord(selectedVehicle.id, newRecord);
     
-    const updatedVehicle = { ...selectedVehicle, serviceHistory: [...selectedVehicle.serviceHistory, {...newRecord, id: `s${selectedVehicle.serviceHistory.length + 1}`}]};
+    // FIX: Updated property access to snake_case.
+    const updatedVehicle = { ...selectedVehicle, service_history: [...selectedVehicle.service_history, {...newRecord, id: `s${selectedVehicle.service_history.length + 1}`}]};
     setSelectedVehicle(updatedVehicle);
     e.currentTarget.reset();
   };
@@ -99,10 +101,12 @@ const FleetPage: React.FC = () => {
                   <tr key={vehicle.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">{vehicle.make} {vehicle.model}</div>
-                      <div className="text-sm text-gray-500">{vehicle.licensePlate}</div>
+                      {/* FIX: Updated property access to snake_case. */}
+                      <div className="text-sm text-gray-500">{vehicle.license_plate}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-700">{vehicle.pricing.day.toLocaleString('cs-CZ')} Kč</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(vehicle.stkDueDate).toLocaleDateString('cs-CZ')}</td>
+                    {/* FIX: Updated property access to snake_case. */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(vehicle.stk_due_date).toLocaleDateString('cs-CZ')}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${status.color}`}>
                         {status.text}
@@ -188,7 +192,8 @@ const FleetPage: React.FC = () => {
                 <div>
                     <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-2">Servisní historie</h3>
                     <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
-                        {selectedVehicle.serviceHistory.length > 0 ? selectedVehicle.serviceHistory.map(r => (
+                        {/* FIX: Updated property access to snake_case. */}
+                        {selectedVehicle.service_history.length > 0 ? selectedVehicle.service_history.map(r => (
                             <div key={r.id} className="bg-gray-50 p-2 rounded-md">
                                 <p className="font-semibold">{new Date(r.date).toLocaleDateString('cs-CZ')} - {r.cost.toLocaleString('cs-CZ')} Kč</p>
                                 <p className="text-sm text-gray-600">{r.description}</p>

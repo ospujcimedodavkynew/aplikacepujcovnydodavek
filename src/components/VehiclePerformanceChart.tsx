@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef } from 'react';
 import type { Vehicle } from '../types';
 import { useData } from '../hooks/useDataContext';
@@ -26,7 +24,6 @@ const VehiclePerformanceChart: React.FC<VehiclePerformanceChartProps> = ({ vehic
     const now = new Date();
     
     const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    // FIX: Updated property access to snake_case.
     let cumulativeCost = vehicle.service_history
       .filter(s => new Date(s.date) < twelveMonthsAgo)
       .reduce((sum, s) => sum + s.cost, 0);
@@ -40,7 +37,6 @@ const VehiclePerformanceChart: React.FC<VehiclePerformanceChartProps> = ({ vehic
       const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
       // Calculate revenue for the month
-      // FIX: Updated property access to snake_case.
       const monthlyRevenue = rentals
         .filter(r => 
           r.vehicle_id === vehicle.id && 
@@ -52,7 +48,6 @@ const VehiclePerformanceChart: React.FC<VehiclePerformanceChartProps> = ({ vehic
       revenueData.push(monthlyRevenue);
 
       // Calculate cumulative cost up to this month
-      // FIX: Updated property access to snake_case.
       const monthlyCosts = vehicle.service_history
         .filter(s => {
           const serviceDate = new Date(s.date);

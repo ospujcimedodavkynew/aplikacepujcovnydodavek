@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { useData } from '../hooks/useDataContext';
 import Modal from '../components/Modal';
@@ -10,7 +11,8 @@ const CustomersPage: React.FC = () => {
   const { customers, addCustomer, updateCustomer, createInvitation, addNotification } = useData();
   const [isModalOpen, setModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
-  const [sortConfig, setSortConfig] = useState<{ key: keyof Customer; direction: 'ascending' | 'descending' } | null>({ key: 'fullName', direction: 'ascending'});
+  // FIX: Updated sort key to snake_case.
+  const [sortConfig, setSortConfig] = useState<{ key: keyof Customer; direction: 'ascending' | 'descending' } | null>({ key: 'full_name', direction: 'ascending'});
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [invitationLink, setInvitationLink] = useState('');
 
@@ -109,8 +111,9 @@ const CustomersPage: React.FC = () => {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  <button onClick={() => requestSort('fullName')} className="flex items-center gap-2">
-                    Jméno a příjmení {getSortIcon('fullName')}
+                  {/* FIX: Updated sort key to snake_case. */}
+                  <button onClick={() => requestSort('full_name')} className="flex items-center gap-2">
+                    Jméno a příjmení {getSortIcon('full_name')}
                   </button>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kontakt</th>
@@ -122,7 +125,8 @@ const CustomersPage: React.FC = () => {
               {sortedCustomers.map(customer => (
                   <tr key={customer.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <Link to={`/customers/${customer.id}`} className="text-sm font-medium text-blue-600 hover:underline">{customer.fullName}</Link>
+                      {/* FIX: Updated property access to snake_case. */}
+                      <Link to={`/customers/${customer.id}`} className="text-sm font-medium text-blue-600 hover:underline">{customer.full_name}</Link>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{customer.email}</div>
@@ -184,20 +188,24 @@ interface CustomerFormModalProps {
 }
 
 const CustomerFormModal: React.FC<CustomerFormModalProps> = ({ isOpen, onClose, onSubmit, customer }) => {
+    // FIX: Updated state to use snake_case properties.
     const [formData, setFormData] = useState({
-        fullName: '',
+        full_name: '',
         email: '',
         phone: '',
         address: '',
-        idNumber: '',
-        drivingLicense: '',
+        id_number: '',
+        driving_license: '',
     });
 
     useEffect(() => {
         if (customer) {
-            setFormData(customer);
+            // FIX: Ensure all properties are copied, excluding URLs which aren't in this form
+            const { driving_license_back_url, driving_license_front_url, id, ...rest } = customer;
+            setFormData(rest);
         } else {
-            setFormData({ fullName: '', email: '', phone: '', address: '', idNumber: '', drivingLicense: '' });
+            // FIX: Updated state to use snake_case properties.
+            setFormData({ full_name: '', email: '', phone: '', address: '', id_number: '', driving_license: '' });
         }
     }, [customer, isOpen]);
 
@@ -218,15 +226,16 @@ const CustomerFormModal: React.FC<CustomerFormModalProps> = ({ isOpen, onClose, 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={customer ? 'Upravit zákazníka' : 'Přidat nového zákazníka'}>
             <form onSubmit={handleSubmit} className="space-y-4">
-                <input name="fullName" value={formData.fullName} onChange={handleChange} placeholder="Jméno a příjmení" required className="w-full p-2 border rounded-md" />
+                {/* FIX: Updated form fields to use snake_case names and values. */}
+                <input name="full_name" value={formData.full_name} onChange={handleChange} placeholder="Jméno a příjmení" required className="w-full p-2 border rounded-md" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <input name="email" type="email" value={formData.email} onChange={handleChange} placeholder="Email" required className="p-2 border rounded-md" />
                     <input name="phone" value={formData.phone} onChange={handleChange} placeholder="Telefon" required className="p-2 border rounded-md" />
                 </div>
                 <input name="address" value={formData.address} onChange={handleChange} placeholder="Adresa" required className="w-full p-2 border rounded-md" />
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input name="idNumber" value={formData.idNumber} onChange={handleChange} placeholder="Číslo OP" required className="p-2 border rounded-md" />
-                    <input name="drivingLicense" value={formData.drivingLicense} onChange={handleChange} placeholder="Číslo ŘP" required className="p-2 border rounded-md" />
+                    <input name="id_number" value={formData.id_number} onChange={handleChange} placeholder="Číslo OP" required className="p-2 border rounded-md" />
+                    <input name="driving_license" value={formData.driving_license} onChange={handleChange} placeholder="Číslo ŘP" required className="p-2 border rounded-md" />
                 </div>
                 <div className="flex justify-end pt-4">
                     <button type="submit" className="px-5 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700">{customer ? 'Uložit změny' : 'Vytvořit zákazníka'}</button>

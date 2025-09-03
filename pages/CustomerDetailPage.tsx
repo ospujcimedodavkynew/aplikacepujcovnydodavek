@@ -1,5 +1,6 @@
 
 
+
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useData } from '../hooks/useDataContext';
@@ -17,11 +18,12 @@ const CustomerDetailPage: React.FC = () => {
 
   const customer = customers.find(c => c.id === customerId);
   const customerRentals = rentals
-    // FIX: Updated property access to snake_case to match database schema.
+    // FIX: Updated property access to snake_case.
     .filter(r => r.customer_id === customerId)
-    .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+    .sort((a, b) => new Date(b.start_date).getTime() - new Date(a.start_date).getTime());
   
-  const totalSpent = customerRentals.reduce((sum, r) => sum + r.totalPrice, 0);
+  // FIX: Updated property access to snake_case.
+  const totalSpent = customerRentals.reduce((sum, r) => sum + r.total_price, 0);
 
   if (!customer) {
     return (
@@ -49,7 +51,8 @@ const CustomerDetailPage: React.FC = () => {
     <div className="space-y-8">
       <div>
         <Link to="/customers" className="text-blue-600 hover:underline mb-2 inline-block">&larr; Zpět na seznam zákazníků</Link>
-        <h1 className="text-4xl font-bold text-gray-800">{customer.fullName}</h1>
+        {/* FIX: Updated property access to snake_case. */}
+        <h1 className="text-4xl font-bold text-gray-800">{customer.full_name}</h1>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -58,8 +61,10 @@ const CustomerDetailPage: React.FC = () => {
             <p><strong>Email:</strong> {customer.email}</p>
             <p><strong>Telefon:</strong> {customer.phone}</p>
             <p><strong>Adresa:</strong> {customer.address}</p>
-            <p><strong>Číslo OP:</strong> {customer.idNumber}</p>
-            <p><strong>Číslo ŘP:</strong> {customer.drivingLicense}</p>
+            {/* FIX: Updated property access to snake_case. */}
+            <p><strong>Číslo OP:</strong> {customer.id_number}</p>
+            {/* FIX: Updated property access to snake_case. */}
+            <p><strong>Číslo ŘP:</strong> {customer.driving_license}</p>
         </div>
          <div className="lg:col-span-2 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -71,11 +76,13 @@ const CustomerDetailPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <p className="font-medium text-gray-700">ŘP - Přední strana</p>
-                        {customer.drivingLicenseFrontUrl ? <a href={customer.drivingLicenseFrontUrl} target="_blank" rel="noopener noreferrer"><img src={customer.drivingLicenseFrontUrl} alt="Přední strana ŘP" className="mt-2 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-all cursor-pointer" /></a> : <div className="mt-2 p-4 text-center bg-gray-50 rounded-lg"><p className="text-gray-500 text-sm">Chybí</p></div>}
+                        {/* FIX: Updated property access to snake_case. */}
+                        {customer.driving_license_front_url ? <a href={customer.driving_license_front_url} target="_blank" rel="noopener noreferrer"><img src={customer.driving_license_front_url} alt="Přední strana ŘP" className="mt-2 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-all cursor-pointer" /></a> : <div className="mt-2 p-4 text-center bg-gray-50 rounded-lg"><p className="text-gray-500 text-sm">Chybí</p></div>}
                     </div>
                     <div>
                         <p className="font-medium text-gray-700">ŘP - Zadní strana</p>
-                        {customer.drivingLicenseBackUrl ? <a href={customer.drivingLicenseBackUrl} target="_blank" rel="noopener noreferrer"><img src={customer.drivingLicenseBackUrl} alt="Zadní strana ŘP" className="mt-2 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-all cursor-pointer" /></a> : <div className="mt-2 p-4 text-center bg-gray-50 rounded-lg"><p className="text-gray-500 text-sm">Chybí</p></div>}
+                        {/* FIX: Updated property access to snake_case. */}
+                        {customer.driving_license_back_url ? <a href={customer.driving_license_back_url} target="_blank" rel="noopener noreferrer"><img src={customer.driving_license_back_url} alt="Zadní strana ŘP" className="mt-2 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-all cursor-pointer" /></a> : <div className="mt-2 p-4 text-center bg-gray-50 rounded-lg"><p className="text-gray-500 text-sm">Chybí</p></div>}
                     </div>
                 </div>
             </div>
@@ -102,9 +109,12 @@ const CustomerDetailPage: React.FC = () => {
                         return (
                             <tr key={rental.id}>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{vehicle?.make} {vehicle?.model}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(rental.startDate).toLocaleDateString('cs-CZ')}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(rental.endDate).toLocaleDateString('cs-CZ')}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold">{rental.totalPrice.toLocaleString('cs-CZ')} Kč</td>
+                                {/* FIX: Updated property access to snake_case. */}
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(rental.start_date).toLocaleDateString('cs-CZ')}</td>
+                                {/* FIX: Updated property access to snake_case. */}
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{new Date(rental.end_date).toLocaleDateString('cs-CZ')}</td>
+                                {/* FIX: Updated property access to snake_case. */}
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold">{rental.total_price.toLocaleString('cs-CZ')} Kč</td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm">{getStatusChip(rental.status)}</td>
                             </tr>
                         )

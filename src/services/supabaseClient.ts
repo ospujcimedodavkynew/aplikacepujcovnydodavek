@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 import type { Vehicle, Customer, Rental, Invoice, ServiceRecord, CustomerInvitation } from '../types';
 import { BUSINESS_INFO } from '../constants';
@@ -19,7 +18,7 @@ export interface Database {
         Update: { id?: string; role?: string };
       };
       vehicles: {
-        Row: Vehicle;
+        Row: Omit<Vehicle, 'service_history'>;
         Insert: Omit<Vehicle, 'id' | 'service_history'>;
         Update: Partial<Omit<Vehicle, 'id' | 'service_history'>>;
       };

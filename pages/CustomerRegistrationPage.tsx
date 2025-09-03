@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { useData } from '../hooks/useDataContext';
@@ -33,9 +34,10 @@ const CustomerRegistrationPage: React.FC = () => {
     const [invitation, setInvitation] = useState<CustomerInvitation | null | undefined>(undefined);
     const [step, setStep] = useState(1);
     const [error, setError] = useState('');
+    // FIX: Updated state to use snake_case properties.
     const [formData, setFormData] = useState({
-        fullName: '', email: '', phone: '', address: '', idNumber: '', drivingLicense: '',
-        drivingLicenseFrontUrl: '', drivingLicenseBackUrl: ''
+        full_name: '', email: '', phone: '', address: '', id_number: '', driving_license: '',
+        driving_license_front_url: '', driving_license_back_url: ''
     });
     const [isSigned, setIsSigned] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState<'cash' | 'qr'>('cash');
@@ -51,7 +53,7 @@ const CustomerRegistrationPage: React.FC = () => {
         fetchInvitation();
     }, [invitationId, getInvitationById]);
     
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'drivingLicenseFrontUrl' | 'drivingLicenseBackUrl') => {
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'driving_license_front_url' | 'driving_license_back_url') => {
         const file = e.target.files?.[0];
         if (file) {
             const reader = new FileReader();
@@ -65,14 +67,16 @@ const CustomerRegistrationPage: React.FC = () => {
     const validateStep = () => {
         setError('');
         if (step === 1) {
-            const required = ['fullName', 'email', 'phone', 'address', 'idNumber', 'drivingLicense'];
+            // FIX: Updated property names to snake_case.
+            const required = ['full_name', 'email', 'phone', 'address', 'id_number', 'driving_license'];
             if (required.some(field => !(formData as any)[field])) {
                 setError('Všechny osobní údaje jsou povinné.');
                 return false;
             }
         }
         if (step === 2) {
-            if (!formData.drivingLicenseFrontUrl || !formData.drivingLicenseBackUrl) {
+            // FIX: Updated property names to snake_case.
+            if (!formData.driving_license_front_url || !formData.driving_license_back_url) {
                 setError('Prosím, nahrajte přední i zadní stranu řidičského průkazu.');
                 return false;
             }
@@ -130,7 +134,8 @@ const CustomerRegistrationPage: React.FC = () => {
             <p>uzavřená dle § 2201 a násl. zákona č. 89/2012 Sb., občanský zákoník</p>
             <h5>1. Smluvní strany</h5>
             <p><strong>Pronajímatel:</strong> {billingInfo.name}, {billingInfo.address}, IČO: {billingInfo.ico}</p>
-            <p><strong>Nájemce:</strong> {formData.fullName}, {formData.address}, Č. OP: {formData.idNumber}</p>
+            {/* FIX: Updated property access to snake_case. */}
+            <p><strong>Nájemce:</strong> {formData.full_name}, {formData.address}, Č. OP: {formData.id_number}</p>
             <h5>2. Předmět a účel nájmu</h5>
             <p>Pronajímatel přenechává nájemci do dočasného užívání motorové vozidlo (dále jen „vozidlo“), jehož specifikace bude uvedena v předávacím protokolu. Nájemce se zavazuje platit za užívání vozidla nájemné.</p>
             <h5>3. Nájemné a kauce</h5>
@@ -165,15 +170,16 @@ const CustomerRegistrationPage: React.FC = () => {
                 {step === 1 && (
                     <div className="space-y-4">
                         <h2 className="text-xl font-semibold text-gray-700">1. Osobní údaje</h2>
-                        <input value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} placeholder="Jméno a příjmení" required className="w-full p-3 border rounded-md" />
+                        {/* FIX: Updated form fields to use snake_case. */}
+                        <input value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} placeholder="Jméno a příjmení" required className="w-full p-3 border rounded-md" />
                         <input value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} placeholder="Adresa bydliště" required className="w-full p-3 border rounded-md" />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <input value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} type="email" placeholder="Email" required className="p-3 border rounded-md" />
                             <input value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} placeholder="Telefon" required className="p-3 border rounded-md" />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <input value={formData.idNumber} onChange={e => setFormData({...formData, idNumber: e.target.value})} placeholder="Číslo OP" required className="p-3 border rounded-md" />
-                            <input value={formData.drivingLicense} onChange={e => setFormData({...formData, drivingLicense: e.target.value})} placeholder="Číslo ŘP" required className="p-3 border rounded-md" />
+                            <input value={formData.id_number} onChange={e => setFormData({...formData, id_number: e.target.value})} placeholder="Číslo OP" required className="p-3 border rounded-md" />
+                            <input value={formData.driving_license} onChange={e => setFormData({...formData, driving_license: e.target.value})} placeholder="Číslo ŘP" required className="p-3 border rounded-md" />
                         </div>
                     </div>
                 )}
@@ -186,16 +192,18 @@ const CustomerRegistrationPage: React.FC = () => {
                            <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-lg">
                                <label htmlFor="front" className="cursor-pointer text-center">
                                    <span className="block font-semibold text-blue-600">Přední strana ŘP</span>
-                                   {formData.drivingLicenseFrontUrl ? <img src={formData.drivingLicenseFrontUrl} className="h-24 mt-2 rounded-md" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
+                                   {/* FIX: Updated property access to snake_case. */}
+                                   {formData.driving_license_front_url ? <img src={formData.driving_license_front_url} className="h-24 mt-2 rounded-md" alt="Přední strana ŘP" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
                                </label>
-                               <input id="front" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'drivingLicenseFrontUrl')} className="hidden" />
+                               <input id="front" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'driving_license_front_url')} className="hidden" />
                            </div>
                            <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-lg">
                                <label htmlFor="back" className="cursor-pointer text-center">
                                    <span className="block font-semibold text-blue-600">Zadní strana ŘP</span>
-                                   {formData.drivingLicenseBackUrl ? <img src={formData.drivingLicenseBackUrl} className="h-24 mt-2 rounded-md" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
+                                   {/* FIX: Updated property access to snake_case. */}
+                                   {formData.driving_license_back_url ? <img src={formData.driving_license_back_url} className="h-24 mt-2 rounded-md" alt="Zadní strana ŘP" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
                                </label>
-                               <input id="back" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'drivingLicenseBackUrl')} className="hidden" />
+                               <input id="back" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'driving_license_back_url')} className="hidden" />
                            </div>
                         </div>
                     </div>

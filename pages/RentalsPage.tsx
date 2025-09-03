@@ -86,7 +86,8 @@ const RentalsPage: React.FC = () => {
           <ProtocolIcon className="w-4 h-4" /> Vytvořit vracící protokol
         </button>
       case 'completed':
-         if(rental.pickupProtocol && rental.returnProtocol) {
+         {/* FIX: Updated property access to snake_case. */}
+         if(rental.pickup_protocol && rental.return_protocol) {
             return <button onClick={() => openViewProtocolsModal(rental)} className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-blue-600 bg-blue-100 rounded-lg hover:bg-blue-200">
               <ProtocolIcon className="w-4 h-4" /> Zobrazit protokoly
             </button>
@@ -149,7 +150,8 @@ const RentalsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {filteredRentals.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()).map(rental => {
+              {/* FIX: Updated property access to snake_case. */}
+              {filteredRentals.sort((a, b) => new Date(b.start_date).getTime() - new Date(a.start_date).getTime()).map(rental => {
                 // FIX: Updated property access to snake_case to match database schema.
                 const customer = customers.find(c => c.id === rental.customer_id);
                 // FIX: Updated property access to snake_case to match database schema.
@@ -157,13 +159,16 @@ const RentalsPage: React.FC = () => {
 
                 return (
                   <tr key={rental.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{customer?.fullName || '[Zákazník smazán]'}</td>
+                    {/* FIX: Updated property access to snake_case. */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{customer?.full_name || '[Zákazník smazán]'}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{vehicle ? `${vehicle.make} ${vehicle.model}` : '[Vozidlo smazáno]'}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {formatRentalPeriod(rental.startDate, rental.endDate)}
+                      {/* FIX: Updated property access to snake_case. */}
+                      {formatRentalPeriod(rental.start_date, rental.end_date)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-semibold">
-                      {rental.totalPrice.toLocaleString('cs-CZ')} Kč
+                      {/* FIX: Updated property access to snake_case. */}
+                      {rental.total_price.toLocaleString('cs-CZ')} Kč
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {getStatusChip(rental.status)}

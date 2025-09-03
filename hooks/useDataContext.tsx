@@ -1,5 +1,3 @@
-
-
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import type { Vehicle, Customer, Rental, Invoice, ServiceRecord, Notification, CustomerInvitation, HandoverProtocol } from '../types';
 import { BUSINESS_INFO } from '../constants';
@@ -21,11 +19,11 @@ interface DataContextType {
   logout: () => void;
   updateBillingInfo: (newInfo: typeof BUSINESS_INFO) => Promise<void>;
   addNotification: (message: string, type?: 'success' | 'error') => void;
-  addVehicle: (vehicle: Omit<Vehicle, 'id' | 'serviceHistory' | 'pricing'>) => Promise<void>;
+  addVehicle: (vehicle: Omit<Vehicle, 'id' | 'service_history' | 'pricing'>) => Promise<void>;
   updateVehicle: (vehicle: Vehicle) => Promise<void>;
   updateCustomer: (customer: Customer) => Promise<void>;
   addCustomer: (customer: Omit<Customer, 'id'>) => Promise<Customer | null>;
-  addRental: (rental: Omit<Rental, 'id' | 'status' | 'startMileage' | 'endMileage' | 'pickupProtocol' | 'returnProtocol'>) => Promise<Rental | null>;
+  addRental: (rental: Omit<Rental, 'id' | 'status' | 'start_mileage' | 'end_mileage' | 'pickup_protocol' | 'return_protocol'>) => Promise<Rental | null>;
   addInvoice: (rentalId: string, status?: 'paid' | 'unpaid') => Promise<void>;
   addServiceRecord: (vehicleId: string, record: Omit<ServiceRecord, 'id'>) => Promise<void>;
   updateInvoiceStatus: (invoiceId: string, status: 'paid' | 'unpaid') => Promise<void>;
@@ -59,12 +57,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, 5000);
   }, []);
   
-  // FIX: Updated Supabase auth calls to v2 API.
   useEffect(() => {
     const getInitialSession = async () => {
         const { data: { session } } = await supabase.auth.getSession();
         setSession(session);
-        // FIX: Removed setLoading(false) to prevent UI flicker before data is loaded.
     };
 
     getInitialSession();
@@ -78,7 +74,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  // FIX: Updated Supabase auth calls to v2 API.
   const login = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error as Error | null };
@@ -89,7 +84,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (signOutError) {
       console.error('Error signing out:', signOutError)
     }
-    // Reset state to avoid showing old data on next login
     setVehicles([]);
     setCustomers([]);
     setRentals([]);
@@ -103,13 +97,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const fetchData = async () => {
       if (!session) {
           setIsAuthenticated(false);
-          setLoading(false); // Make sure to stop loading if there's no session
+          setLoading(false);
           return;
       }
 
       setLoading(true);
       try {
-        // Check user role from profiles table first
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('role')
@@ -147,17 +140,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (invoicesRes.error) throw invoicesRes.error;
         if (invitationsRes.error) throw invitationsRes.error;
         
-        const formattedVehicles = vehiclesRes.data.map((v: any) => ({ ...v, serviceHistory: v.service_history || [] }));
+        setVehicles(vehiclesRes.data || []);
+        setCustomers(customersRes.data || []);
+        setRentals(rentalsRes.data || []);
+        setInvoices(invoicesRes.data || []);
+        setInvitations(invitationsRes.data || []);
 
-        setVehicles(formattedVehicles);
-        setCustomers(customersRes.data);
-        setRentals(rentalsRes.data);
-        setInvoices(invoicesRes.data);
-        setInvitations(invitationsRes.data);
-
-        // FIX: Added optional chaining to prevent crash if settingsRes.data is null.
-        if (settingsRes.data?.billing_info) {
-          // FIX: Correctly cast settings data to prevent type errors.
+        if (settingsRes.data && settingsRes.data.billing_info) {
           setBillingInfo(settingsRes.data.billing_info as typeof BUSINESS_INFO);
         }
         
@@ -184,7 +173,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'serviceHistory' | 'pricing'>) => {
+  const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'service_history' | 'pricing'>) => {
     const vehicleData = {
         ...vehicle,
         pricing: { hour4: 500, hour6: 700, hour12: 900, day: 1200 }
@@ -193,13 +182,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (error) {
         addNotification('Nepodařilo se přidat vozidlo.', 'error');
     } else if (data) {
-        setVehicles(prev => [...prev, {...(data as any), serviceHistory: []}]);
+        setVehicles(prev => [...prev, data]);
         addNotification('Vozidlo bylo úspěšně přidáno.');
     }
   };
 
   const updateVehicle = async (updatedVehicle: Vehicle) => {
-    const { id, serviceHistory, ...updateData } = updatedVehicle;
+    const { id, service_history, ...updateData } = updatedVehicle;
     const { error } = await supabase.from('vehicles').update(updateData).eq('id', id);
     if (error) {
         addNotification('Nepodařilo se aktualizovat ceny vozidla.', 'error');
@@ -234,9 +223,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const addRental = async (rental: Omit<Rental, 'id' | 'status' | 'startMileage' | 'endMileage' | 'pickupProtocol' | 'returnProtocol'>): Promise<Rental | null> => {
+  const addRental = async (rental: Omit<Rental, 'id' | 'status' | 'start_mileage' | 'end_mileage' | 'pickup_protocol' | 'return_protocol'>): Promise<Rental | null> => {
     const now = new Date();
-    const startDate = new Date(rental.startDate);
+    const startDate = new Date(rental.start_date);
     const status = startDate <= now ? 'active' : 'upcoming';
     const newRentalData = { ...rental, status };
 
@@ -255,9 +244,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const addInvoice = async (rentalId: string, status: 'paid' | 'unpaid' = 'unpaid') => {
     const rental = rentals.find(r => r.id === rentalId);
-    // FIX: Updated property access to snake_case to match database schema.
     const customer = customers.find(c => c.id === rental?.customer_id);
-    // FIX: Updated property access to snake_case to match database schema.
     const vehicle = vehicles.find(v => v.id === rental?.vehicle_id);
 
     if (!rental || !customer || !vehicle) {
@@ -271,11 +258,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const vs = `${issueDate.getFullYear()}${(invoices.length + 1).toString().padStart(4, '0')}`;
 
     const newInvoice: Omit<Invoice, 'id'> = {
-      // FIX: Updated property access to snake_case to match database schema.
       rental_id: rental.id,
-      issueDate: issueDate.toISOString().split('T')[0],
-      dueDate: dueDate.toISOString().split('T')[0],
-      amount: rental.totalPrice,
+      issue_date: issueDate.toISOString().split('T')[0],
+      due_date: dueDate.toISOString().split('T')[0],
+      amount: rental.total_price,
       status: status,
       supplier: {
         name: billingInfo.name,
@@ -285,19 +271,19 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         email: billingInfo.contactEmail,
       },
       customer: {
-        name: customer.fullName,
+        name: customer.full_name,
         address: customer.address,
-        idNumber: customer.idNumber,
+        idNumber: customer.id_number,
         email: customer.email,
         phone: customer.phone,
       },
       items: [{
-        description: `Pronájem vozidla ${vehicle.make} ${vehicle.model} (${new Date(rental.startDate).toLocaleDateString('cs-CZ')} - ${new Date(rental.endDate).toLocaleDateString('cs-CZ')})`,
+        description: `Pronájem vozidla ${vehicle.make} ${vehicle.model} (${new Date(rental.start_date).toLocaleDateString('cs-CZ')} - ${new Date(rental.end_date).toLocaleDateString('cs-CZ')})`,
         quantity: 1,
-        unitPrice: rental.totalPrice,
-        total: rental.totalPrice,
+        unitPrice: rental.total_price,
+        total: rental.total_price,
       }],
-      variableSymbol: vs,
+      variable_symbol: vs,
     };
     
     const { data, error } = await supabase.from('invoices').insert(newInvoice).select().single();
@@ -317,7 +303,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } else if (data) {
             setVehicles(prev => prev.map(v => 
                 v.id === vehicleId 
-                ? { ...v, serviceHistory: [...v.serviceHistory, data] }
+                ? { ...v, service_history: [...v.service_history, data] }
                 : v
             ));
             addNotification('Servisní záznam byl přidán.');
@@ -344,17 +330,17 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (type === 'pickup') {
       updatedRentalData = {
         status: 'active',
-        startDate: new Date().toISOString(),
-        startMileage: protocolData.mileage,
-        pickupProtocol: newProtocol,
+        start_date: new Date().toISOString(),
+        start_mileage: protocolData.mileage,
+        pickup_protocol: newProtocol,
       };
     } else {
       const actualEndDate = new Date();
       updatedRentalData = {
         status: 'completed',
-        endDate: actualEndDate < new Date(rental.endDate) ? actualEndDate.toISOString() : rental.endDate,
-        endMileage: protocolData.mileage,
-        returnProtocol: newProtocol,
+        end_date: actualEndDate < new Date(rental.end_date) ? actualEndDate.toISOString() : rental.end_date,
+        end_mileage: protocolData.mileage,
+        return_protocol: newProtocol,
       };
     }
 
@@ -373,7 +359,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
   
   const startRental = async (rentalId: string, mileage: number) => {
-    const updateData = { status: 'active' as 'active', startDate: new Date().toISOString(), startMileage: mileage };
+    const updateData = { status: 'active' as 'active', start_date: new Date().toISOString(), start_mileage: mileage };
     const { data, error } = await supabase.from('rentals').update(updateData).eq('id', rentalId).select().single();
     if (error) {
       addNotification('Nepodařilo se zahájit pronájem.', 'error');
@@ -414,7 +400,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (updateError) {
       addNotification('Chyba při aktualizaci stavu pozvánky.', 'error');
     } else {
-        // FIX: Updated property access to snake_case to match database schema.
         setInvitations(prev => prev.map(inv => inv.id === invitationId ? { ...inv, status: 'completed', customer_id: newCustomer.id } : inv));
     }
 

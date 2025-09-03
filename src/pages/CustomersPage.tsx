@@ -199,7 +199,8 @@ const CustomerFormModal: React.FC<CustomerFormModalProps> = ({ isOpen, onClose, 
 
     useEffect(() => {
         if (customer) {
-            const { driving_license_back_url, driving_license_front_url, ...rest } = customer;
+            // FIX: Ensure all properties are copied, excluding URLs which aren't in this form
+            const { driving_license_back_url, driving_license_front_url, id, ...rest } = customer;
             setFormData(rest);
         } else {
             // FIX: Updated state to use snake_case properties.

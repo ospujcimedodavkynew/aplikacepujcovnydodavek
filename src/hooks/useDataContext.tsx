@@ -165,7 +165,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updateBillingInfo = async (newInfo: typeof BUSINESS_INFO) => {
     const oldInfo = billingInfo;
     setBillingInfo(newInfo);
-    // FIX: Corrected supabase call to use correct types.
     const { error } = await supabase.from('settings').upsert({ id: 1, billing_info: newInfo });
     if (error) {
         setBillingInfo(oldInfo);
@@ -180,7 +179,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         ...vehicle,
         pricing: { hour4: 500, hour6: 700, hour12: 900, day: 1200 }
     };
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('vehicles').insert(vehicleData).select('*, service_history(*)').single();
     if (error) {
         addNotification('Nepodařilo se přidat vozidlo.', 'error');
@@ -193,7 +191,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updateVehicle = async (updatedVehicle: Vehicle) => {
     // FIX: Updated property access to snake_case.
     const { id, service_history, ...updateData } = updatedVehicle;
-    // FIX: Corrected supabase call to use correct types.
     const { error } = await supabase.from('vehicles').update(updateData).eq('id', id);
     if (error) {
         addNotification('Nepodařilo se aktualizovat ceny vozidla.', 'error');
@@ -204,7 +201,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const addCustomer = async (customer: Omit<Customer, 'id'>): Promise<Customer | null> => {
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('customers').insert(customer).select().single();
     if (error) {
       addNotification('Nepodařilo se vytvořit zákazníka.', 'error');
@@ -220,7 +216,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   
   const updateCustomer = async (updatedCustomer: Customer) => {
     const { id, ...updateData } = updatedCustomer;
-    // FIX: Corrected supabase call to use correct types.
     const { error } = await supabase.from('customers').update(updateData).eq('id', id);
     if (error) {
       addNotification('Nepodařilo se uložit změny zákazníka.', 'error');
@@ -237,7 +232,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const status = startDate <= now ? 'active' : 'upcoming';
     const newRentalData = { ...rental, status };
 
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('rentals').insert(newRentalData).select().single();
     if (error) {
       addNotification('Nepodařilo se vytvořit pronájem.', 'error');
@@ -281,7 +275,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         email: billingInfo.contactEmail,
       },
       customer: {
-        // FIX: Updated property access to snake_case.
         name: customer.full_name,
         address: customer.address,
         idNumber: customer.id_number,
@@ -292,15 +285,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // FIX: Updated property access to snake_case.
         description: `Pronájem vozidla ${vehicle.make} ${vehicle.model} (${new Date(rental.start_date).toLocaleDateString('cs-CZ')} - ${new Date(rental.end_date).toLocaleDateString('cs-CZ')})`,
         quantity: 1,
-        // FIX: Updated property access to snake_case.
         unitPrice: rental.total_price,
         total: rental.total_price,
       }],
-      // FIX: Updated property access to snake_case.
       variable_symbol: vs,
     };
     
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('invoices').insert(newInvoice).select().single();
     if (error) {
       addNotification('Nepodařilo se uložit fakturu do databáze.', 'error');
@@ -312,7 +302,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const addServiceRecord = async (vehicleId: string, record: Omit<ServiceRecord, 'id'>) => {
         const recordData = { ...record, vehicle_id: vehicleId };
-        // FIX: Corrected supabase call to use correct types.
         const { data, error } = await supabase.from('service_history').insert(recordData).select().single();
         if (error) {
             addNotification('Nepodařilo se přidat servisní záznam.', 'error');
@@ -328,7 +317,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
   const updateInvoiceStatus = async (invoiceId: string, status: 'paid' | 'unpaid') => {
-    // FIX: Corrected supabase call to use correct types.
     const { error } = await supabase.from('invoices').update({ status }).eq('id', invoiceId);
     if (error) {
       addNotification('Chyba při aktualizaci stavu faktury.', 'error');
@@ -364,7 +352,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
     }
 
-    // FIX: Corrected supabase call to use correct types.
     const { data: updatedRental, error } = await supabase.from('rentals').update(updatedRentalData).eq('id', rentalId).select().single();
 
     if (error) {
@@ -382,7 +369,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const startRental = async (rentalId: string, mileage: number) => {
     // FIX: Updated property access to snake_case.
     const updateData = { status: 'active' as 'active', start_date: new Date().toISOString(), start_mileage: mileage };
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('rentals').update(updateData).eq('id', rentalId).select().single();
     if (error) {
       addNotification('Nepodařilo se zahájit pronájem.', 'error');
@@ -393,7 +379,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const createInvitation = async (): Promise<string | null> => {
-    // FIX: Corrected supabase call to use correct types.
     const { data, error } = await supabase.from('customer_invitations').insert({ status: 'pending' }).select().single();
     if (error || !data) {
       addNotification('Nepodařilo se vytvořit pozvánku.', 'error');
@@ -420,7 +405,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return null;
     }
     
-    // FIX: Corrected supabase call to use correct types.
     const { error: updateError } = await supabase.from('customer_invitations').update({ status: 'completed', customer_id: newCustomer.id }).eq('id', invitationId);
     if (updateError) {
       addNotification('Chyba při aktualizaci stavu pozvánky.', 'error');

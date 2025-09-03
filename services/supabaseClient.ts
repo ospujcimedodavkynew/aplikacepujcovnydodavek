@@ -1,5 +1,7 @@
+
 import { createClient } from '@supabase/supabase-js';
 import type { Vehicle, Customer, Rental, Invoice, ServiceRecord, CustomerInvitation } from '../types';
+import { BUSINESS_INFO } from '../constants';
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
 const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
@@ -8,7 +10,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Supabase URL and Anon Key must be provided in .env file with REACT_APP_ prefix');
 }
 
-// FIX: Corrected the Database interface to match the actual schema. This resolves a cascade of 'never' type errors across the application.
 export interface Database {
   public: {
     Tables: {
@@ -18,16 +19,16 @@ export interface Database {
         Update: { id?: string; role?: string };
       };
       vehicles: {
-        Row: Omit<Vehicle, 'serviceHistory'>;
-        Insert: Omit<Vehicle, 'id' | 'serviceHistory'>;
-        Update: Partial<Omit<Vehicle, 'id' | 'serviceHistory'>>;
+        Row: Omit<Vehicle, 'service_history'>;
+        Insert: Omit<Vehicle, 'id' | 'service_history'>;
+        Update: Partial<Omit<Vehicle, 'id' | 'service_history'>>;
       };
       customers: {
         Row: Customer & { user_id?: string | null };
         Insert: Omit<Customer, 'id'> & { user_id?: string };
         Update: Partial<Omit<Customer, 'id'>> & { user_id?: string };
       };
-       service_history: {
+      service_history: {
         Row: ServiceRecord & { vehicle_id: string };
         Insert: Omit<ServiceRecord, 'id'> & { vehicle_id: string };
         Update: Partial<Omit<ServiceRecord, 'id'>> & { vehicle_id?: string };
@@ -44,14 +45,14 @@ export interface Database {
       };
       customer_invitations: {
         Row: CustomerInvitation;
-        Insert: Omit<CustomerInvitation, 'id' | 'createdAt'>;
-        Update: Partial<Omit<CustomerInvitation, 'id' | 'createdAt'>>;
+        Insert: Omit<CustomerInvitation, 'id' | 'created_at'>;
+        Update: Partial<Omit<CustomerInvitation, 'id' | 'created_at'>>;
       };
       settings: {
-        // FIX: Changed id type from literal 1 to number to fix Supabase type generation.
-        Row: { id: number; billing_info: any };
-        Insert: { id: number; billing_info: any };
-        Update: { id?: number; billing_info?: any };
+        // FIX: Replaced 'any' with a specific type to improve type safety and help resolve Supabase client typing issues.
+        Row: { id: number; billing_info: typeof BUSINESS_INFO };
+        Insert: { id: number; billing_info: typeof BUSINESS_INFO };
+        Update: { id?: number; billing_info?: typeof BUSINESS_INFO };
       };
     };
     Views: {
@@ -62,6 +63,5 @@ export interface Database {
     };
   };
 }
-
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);

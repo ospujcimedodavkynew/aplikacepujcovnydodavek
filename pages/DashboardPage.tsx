@@ -1,5 +1,4 @@
 
-
 import React, { useState, useMemo } from 'react';
 import { useData } from '../hooks/useDataContext';
 import { Link } from 'react-router-dom';
@@ -22,7 +21,6 @@ const StatCard: React.FC<{ icon: React.ReactNode; title: string; value: string |
 );
 
 const FleetStatusList: React.FC<{ vehicles: Vehicle[], rentals: Rental[] }> = ({ vehicles, rentals }) => {
-    // FIX: Updated property access to snake_case to match database schema.
     const activeVehicleIds = new Set(rentals.filter(r => r.status === 'active').map(r => r.vehicle_id));
 
     return (
@@ -35,7 +33,8 @@ const FleetStatusList: React.FC<{ vehicles: Vehicle[], rentals: Rental[] }> = ({
                         <div key={vehicle.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                             <div>
                                 <p className="font-semibold text-gray-800">{vehicle.make} {vehicle.model}</p>
-                                <p className="text-sm text-gray-500">{vehicle.licensePlate}</p>
+                                {/* FIX: Updated property access to snake_case. */}
+                                <p className="text-sm text-gray-500">{vehicle.license_plate}</p>
                             </div>
                             <div className={`flex items-center text-xs font-bold px-2 py-1 rounded-full ${isActive ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
                                 <span className={`h-2 w-2 rounded-full mr-2 ${isActive ? 'bg-blue-500' : 'bg-green-500'}`}></span>
@@ -63,9 +62,7 @@ const TodayAgenda: React.FC<{
             {rentals.length > 0 ? (
                 <div className="space-y-4">
                     {rentals.map(rental => {
-                        // FIX: Updated property access to snake_case to match database schema.
                         const customer = customers.find(c => c.id === rental.customer_id);
-                        // FIX: Updated property access to snake_case to match database schema.
                         const vehicle = vehicles.find(v => v.id === rental.vehicle_id);
                         const isDeparture = type === 'departure';
 
@@ -73,11 +70,13 @@ const TodayAgenda: React.FC<{
                             <div key={rental.id} className="bg-white p-4 rounded-xl shadow-lg flex flex-col sm:flex-row justify-between sm:items-center">
                                 <div className="mb-3 sm:mb-0">
                                     <p className="font-bold text-gray-800">{vehicle?.make} {vehicle?.model}</p>
-                                    <p className="text-sm text-gray-600">pro <span className="font-medium">{customer?.fullName}</span></p>
+                                    {/* FIX: Updated property access to snake_case. */}
+                                    <p className="text-sm text-gray-600">pro <span className="font-medium">{customer?.full_name}</span></p>
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <p className="text-sm font-semibold text-gray-700">
-                                        v {new Date(isDeparture ? rental.startDate : rental.endDate).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}
+                                        {/* FIX: Updated property access to snake_case. */}
+                                        v {new Date(isDeparture ? rental.start_date : rental.end_date).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}
                                     </p>
                                     <button
                                         onClick={() => onAction(rental)}
@@ -115,8 +114,10 @@ const DashboardPage: React.FC = () => {
                date.getFullYear() === today.getFullYear();
     };
 
-    const departuresToday = useMemo(() => rentals.filter(r => r.status === 'upcoming' && isToday(r.startDate)).sort((a,b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()), [rentals]);
-    const arrivalsToday = useMemo(() => rentals.filter(r => r.status === 'active' && isToday(r.endDate)).sort((a,b) => new Date(a.endDate).getTime() - new Date(b.endDate).getTime()), [rentals]);
+    // FIX: Updated property access to snake_case.
+    const departuresToday = useMemo(() => rentals.filter(r => r.status === 'upcoming' && isToday(r.start_date)).sort((a,b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()), [rentals]);
+    // FIX: Updated property access to snake_case.
+    const arrivalsToday = useMemo(() => rentals.filter(r => r.status === 'active' && isToday(r.end_date)).sort((a,b) => new Date(a.end_date).getTime() - new Date(b.end_date).getTime()), [rentals]);
     
     const occupancyRate = useMemo(() => (vehicles.length > 0 ? (activeRentals.length / vehicles.length) * 100 : 0).toFixed(0), [activeRentals, vehicles]);
     
@@ -124,7 +125,8 @@ const DashboardPage: React.FC = () => {
         const now = new Date();
         return invoices
             .filter(i => {
-                const issueDate = new Date(i.issueDate);
+                // FIX: Updated property access to snake_case.
+                const issueDate = new Date(i.issue_date);
                 return i.status === 'paid' && issueDate.getMonth() === now.getMonth() && issueDate.getFullYear() === now.getFullYear();
             })
             .reduce((sum, i) => sum + i.amount, 0);
@@ -134,7 +136,8 @@ const DashboardPage: React.FC = () => {
         const alerts = [];
         const now = new Date();
         
-        const overdueInvoices = invoices.filter(i => i.status === 'unpaid' && new Date(i.dueDate) < now);
+        // FIX: Updated property access to snake_case.
+        const overdueInvoices = invoices.filter(i => i.status === 'unpaid' && new Date(i.due_date) < now);
         if (overdueInvoices.length > 0) {
             alerts.push({
                 type: 'invoice',
@@ -146,7 +149,8 @@ const DashboardPage: React.FC = () => {
         const thirtyDaysFromNow = new Date();
         thirtyDaysFromNow.setDate(now.getDate() + 30);
         const upcomingStk = vehicles.filter(v => {
-            const dueDate = new Date(v.stkDueDate);
+            // FIX: Updated property access to snake_case.
+            const dueDate = new Date(v.stk_due_date);
             return dueDate > now && dueDate <= thirtyDaysFromNow;
         });
         if (upcomingStk.length > 0) {

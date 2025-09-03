@@ -1,5 +1,4 @@
 
-
 import React from 'react';
 import Modal from './Modal';
 import { useData } from '../hooks/useDataContext';
@@ -15,7 +14,14 @@ const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({ isOpen, onClose
     const { updateInvoiceStatus } = useData();
 
     const handlePrint = () => {
-        window.print();
+        const printContents = document.querySelector('.printable-area')?.innerHTML;
+        const originalContents = document.body.innerHTML;
+        if (printContents) {
+            document.body.innerHTML = printContents;
+            window.print();
+            document.body.innerHTML = originalContents;
+            window.location.reload(); // To re-attach event listeners
+        }
     };
     
     const emailSubject = `Faktura č. ${invoice.id.toUpperCase()} - ${invoice.supplier.name}`;

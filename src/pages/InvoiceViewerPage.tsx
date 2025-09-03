@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../services/supabaseClient';
@@ -97,11 +96,8 @@ const InvoiceViewerPage: React.FC = () => {
                 </div>
                 <div className="text-right">
                     <p><strong className="text-gray-600">Číslo faktury:</strong> {invoice.id.toUpperCase()}</p>
-                    {/* FIX: Updated property access to snake_case. */}
                     <p><strong className="text-gray-600">Datum vystavení:</strong> {new Date(invoice.issue_date).toLocaleDateString('cs-CZ')}</p>
-                    {/* FIX: Updated property access to snake_case. */}
                     <p><strong className="text-gray-600">Datum splatnosti:</strong> {new Date(invoice.due_date).toLocaleDateString('cs-CZ')}</p>
-                    {/* FIX: Updated property access to snake_case. */}
                     <p><strong className="text-gray-600">Variabilní symbol:</strong> {invoice.variable_symbol}</p>
                 </div>
             </section>

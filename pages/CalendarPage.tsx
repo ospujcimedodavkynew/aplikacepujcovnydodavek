@@ -1,6 +1,7 @@
 
 
 
+
 import React, { useState, useMemo } from 'react';
 import { useData } from '../hooks/useDataContext';
 import { CreateRentalFlow } from '../components/CreateRentalFlow';
@@ -24,8 +25,9 @@ const CalendarPage: React.FC = () => {
     const lastDay = new Date(year, month + 1, 0);
 
     const relevantRentals = rentals.filter(r => {
-        const startDate = new Date(r.startDate);
-        const endDate = new Date(r.endDate);
+        // FIX: Correct property access to match type definition
+        const startDate = new Date(r.start_date);
+        const endDate = new Date(r.end_date);
         return startDate <= lastDay && endDate >= firstDay;
     });
 
@@ -33,8 +35,9 @@ const CalendarPage: React.FC = () => {
         const checkDate = new Date(year, month, day);
         const rentedVehicles = new Set();
         relevantRentals.forEach(r => {
-            const startDate = new Date(r.startDate);
-            const endDate = new Date(r.endDate);
+            // FIX: Correct property access to match type definition
+            const startDate = new Date(r.start_date);
+            const endDate = new Date(r.end_date);
             startDate.setHours(0,0,0,0);
             endDate.setHours(23,59,59,999);
             if (checkDate >= startDate && checkDate <= endDate) {

@@ -1,5 +1,6 @@
 
 
+
 import React, { useState, useRef } from 'react';
 import Modal from './Modal';
 import { useData } from '../hooks/useDataContext';
@@ -53,7 +54,8 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
       setError('Zadejte platný stav kilometrů.');
       return;
     }
-    if (type === 'return' && rental.startMileage && mileageNumber < rental.startMileage) {
+    // FIX: Updated property access to snake_case.
+    if (type === 'return' && rental.start_mileage && mileageNumber < rental.start_mileage) {
       setError('Konečný stav kilometrů nemůže být nižší než počáteční.');
       return;
     }
@@ -72,13 +74,15 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
     onClose();
   };
   
-  const isEarlyReturn = type === 'return' && new Date() < new Date(rental.endDate);
+  // FIX: Updated property access to snake_case.
+  const isEarlyReturn = type === 'return' && new Date() < new Date(rental.end_date);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="bg-gray-50 p-4 rounded-lg border grid grid-cols-2 gap-4">
-          <div><p><strong>Zákazník:</strong></p><p className="font-medium">{customer?.fullName}</p></div>
+          {/* FIX: Updated property access to snake_case. */}
+          <div><p><strong>Zákazník:</strong></p><p className="font-medium">{customer?.full_name}</p></div>
           <div><p><strong>Vozidlo:</strong></p><p className="font-medium">{vehicle?.make} {vehicle?.model}</p></div>
         </div>
         
@@ -91,7 +95,8 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="mileage" className="block text-sm font-medium text-gray-700 mb-1">Stav tachometru (km)</label>
-            <input id="mileage" type="number" value={mileage} onChange={e => { setMileage(e.target.value); setError(''); }} placeholder={type === 'return' ? `Původně: ${rental.startMileage || 'N/A'}` : ''} required className="w-full p-2 border rounded-md" />
+            {/* FIX: Updated property access to snake_case. */}
+            <input id="mileage" type="number" value={mileage} onChange={e => { setMileage(e.target.value); setError(''); }} placeholder={type === 'return' ? `Původně: ${rental.start_mileage || 'N/A'}` : ''} required className="w-full p-2 border rounded-md" />
           </div>
           <div>
             <label htmlFor="fuelLevel" className="block text-sm font-medium text-gray-700 mb-1">Stav paliva</label>

@@ -1,5 +1,6 @@
 
 
+
 import React, { useState } from 'react';
 import { useData } from '../hooks/useDataContext';
 import type { Rental } from '../types';
@@ -9,7 +10,8 @@ const ContractsPage: React.FC = () => {
     const { rentals, customers, vehicles } = useData();
     const [selectedRental, setSelectedRental] = useState<Rental | null>(null);
 
-    const rentalsWithContracts = rentals.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+    // FIX: Updated property access to snake_case.
+    const rentalsWithContracts = rentals.sort((a, b) => new Date(b.start_date).getTime() - new Date(a.start_date).getTime());
 
     return (
         <div className="space-y-6">
@@ -36,10 +38,12 @@ const ContractsPage: React.FC = () => {
                             return (
                                 <tr key={rental.id} className="hover:bg-gray-50">
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{`SML-${rental.id.toUpperCase()}`}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{customer?.fullName || '[Zákazník smazán]'}</td>
+                                    {/* FIX: Updated property access to snake_case. */}
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{customer?.full_name || '[Zákazník smazán]'}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{vehicle ? `${vehicle.make} ${vehicle.model}` : '[Vozidlo smazáno]'}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                        {new Date(rental.startDate).toLocaleDateString('cs-CZ')}
+                                        {/* FIX: Updated property access to snake_case. */}
+                                        {new Date(rental.start_date).toLocaleDateString('cs-CZ')}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <button onClick={() => setSelectedRental(rental)} className="text-blue-600 hover:text-blue-900">Zobrazit Smlouvu</button>
@@ -59,8 +63,9 @@ const ContractsPage: React.FC = () => {
             </div>
 
             {selectedRental && (
+                // FIX: Updated property access to snake_case.
                 <Modal isOpen={!!selectedRental} onClose={() => setSelectedRental(null)} title={`Detail Smlouvy SML-${selectedRental.id.toUpperCase()}`}>
-                   <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: selectedRental.contractDetails || '' }} />
+                   <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: selectedRental.contract_details || '' }} />
                 </Modal>
             )}
         </div>

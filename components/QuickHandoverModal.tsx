@@ -1,5 +1,6 @@
 
 
+
 import React, { useState } from 'react';
 import Modal from './Modal';
 import { useData } from '../hooks/useDataContext';
@@ -36,8 +37,10 @@ const QuickHandoverModal: React.FC<QuickHandoverModalProps> = ({ rental, onClose
     <Modal isOpen={true} onClose={onClose} title="Rychlé převzetí vozidla">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="bg-gray-50 p-4 rounded-lg border">
-          <p><strong>Zákazník:</strong> <span className="font-medium">{customer?.fullName}</span></p>
-          <p><strong>Vozidlo:</strong> <span className="font-medium">{vehicle?.make} {vehicle?.model} ({vehicle?.licensePlate})</span></p>
+          {/* FIX: Updated property access to snake_case. */}
+          <p><strong>Zákazník:</strong> <span className="font-medium">{customer?.full_name}</span></p>
+          {/* FIX: Updated property access to snake_case. */}
+          <p><strong>Vozidlo:</strong> <span className="font-medium">{vehicle?.make} {vehicle?.model} ({vehicle?.license_plate})</span></p>
         </div>
         
         <div>

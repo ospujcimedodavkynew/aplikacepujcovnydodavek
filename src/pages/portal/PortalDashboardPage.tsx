@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCustomerAuth } from '../../hooks/useCustomerAuth';
@@ -19,7 +18,6 @@ const PortalDashboardPage: React.FC = () => {
       try {
         setLoading(true);
         // RLS ensures only the customer's own data is fetched
-        // FIX: Updated order by column to snake_case.
         const { data: rentalsData, error: rentalsError } = await supabase
           .from('rentals')
           .select('*')
@@ -86,7 +84,6 @@ const PortalDashboardPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
-        {/* FIX: Updated property access to snake_case. */}
         <h1 className="text-3xl font-bold text-gray-800">Vítejte, {customer?.full_name}!</h1>
         <p className="text-gray-600">Zde naleznete přehled vašich pronájmů a dokumentů.</p>
       </div>
@@ -112,15 +109,12 @@ const PortalDashboardPage: React.FC = () => {
                   <tr key={rental.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <p className="font-semibold text-gray-800">{vehicle?.make} {vehicle?.model}</p>
-                      {/* FIX: Updated property access to snake_case. */}
                       <p className="text-sm text-gray-500">{vehicle?.license_plate}</p>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {/* FIX: Updated property access to snake_case. */}
                       {new Date(rental.start_date).toLocaleDateString('cs-CZ')} - {new Date(rental.end_date).toLocaleDateString('cs-CZ')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800">
-                      {/* FIX: Updated property access to snake_case. */}
                       {rental.total_price.toLocaleString('cs-CZ')} Kč
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

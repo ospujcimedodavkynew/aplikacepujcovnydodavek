@@ -1,5 +1,6 @@
 
 
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { useData } from '../hooks/useDataContext';
 import Modal from '../components/Modal';
@@ -30,10 +31,13 @@ const FinancesPage: React.FC = () => {
 
     return vehicles.map(vehicle => {
       const vehicleRentals = rentalsByVehicle[vehicle.id] || [];
-      const totalRevenue = vehicleRentals.reduce((sum, r) => sum + r.totalPrice, 0);
-      const totalCosts = vehicle.serviceHistory.reduce((sum, s) => sum + s.cost, 0);
+      // FIX: Updated property access to snake_case.
+      const totalRevenue = vehicleRentals.reduce((sum, r) => sum + r.total_price, 0);
+      // FIX: Updated property access to snake_case.
+      const totalCosts = vehicle.service_history.reduce((sum, s) => sum + s.cost, 0);
       const netProfit = totalRevenue - totalCosts;
-      const totalKm = vehicleRentals.reduce((sum, r) => sum + ((r.endMileage || 0) - (r.startMileage || 0)), 0);
+      // FIX: Updated property access to snake_case.
+      const totalKm = vehicleRentals.reduce((sum, r) => sum + ((r.end_mileage || 0) - (r.start_mileage || 0)), 0);
       const costPerKm = totalKm > 0 ? totalCosts / totalKm : 0;
       
       return {
@@ -200,16 +204,19 @@ const FinancesPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {invoices.sort((a,b) => new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime()).map(invoice => {
+              {/* FIX: Updated property access to snake_case. */}
+              {invoices.sort((a,b) => new Date(b.issue_date).getTime() - new Date(a.issue_date).getTime()).map(invoice => {
                 return (
                   <tr key={invoice.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 cursor-pointer hover:underline" onClick={() => setSelectedInvoice(invoice)}>{invoice.id.toUpperCase()}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{invoice.customer.name || '[Zákazník smazán]'}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {new Date(invoice.issueDate).toLocaleDateString('cs-CZ')}
+                      {/* FIX: Updated property access to snake_case. */}
+                      {new Date(invoice.issue_date).toLocaleDateString('cs-CZ')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {new Date(invoice.dueDate).toLocaleDateString('cs-CZ')}
+                      {/* FIX: Updated property access to snake_case. */}
+                      {new Date(invoice.due_date).toLocaleDateString('cs-CZ')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 font-semibold">
                       {invoice.amount.toLocaleString('cs-CZ')} Kč
@@ -238,7 +245,8 @@ const FinancesPage: React.FC = () => {
                 const c = customers.find(c => c.id === r.customer_id);
                 // FIX: Updated property access to snake_case to match database schema.
                 const v = vehicles.find(v => v.id === r.vehicle_id);
-                return <option key={r.id} value={r.id}>{`Pronájem pro ${c?.fullName || 'N/A'} (${v?.make || 'N/A'} ${v?.model || ''}) - ${r.totalPrice.toLocaleString('cs-CZ')} Kč`}</option>
+                // FIX: Updated property access to snake_case.
+                return <option key={r.id} value={r.id}>{`Pronájem pro ${c?.full_name || 'N/A'} (${v?.make || 'N/A'} ${v?.model || ''}) - ${r.total_price.toLocaleString('cs-CZ')} Kč`}</option>
               })}
             </select>
              {unbilledRentals.length === 0 && <p className="text-sm text-gray-500 text-center py-4">Neexistují žádné dokončené pronájmy k fakturaci.</p>}

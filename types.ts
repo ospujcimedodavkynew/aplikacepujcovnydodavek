@@ -1,14 +1,12 @@
-
-
 export interface Vehicle {
   id: string;
   make: 'Opel' | 'Renault' | 'Fiat' | 'Peugeot';
   model: 'Movano' | 'Master' | 'Ducato' | 'Boxer';
-  licensePlate: string;
+  license_plate: string;
   year: number;
   vin: string;
-  stkDueDate: string; // ISO date string
-  serviceHistory: ServiceRecord[];
+  stk_due_date: string; // ISO date string
+  service_history: ServiceRecord[];
   pricing: {
     hour4: number;
     hour6: number;
@@ -19,14 +17,14 @@ export interface Vehicle {
 
 export interface Customer {
   id: string;
-  fullName: string;
+  full_name: string;
   email: string;
   phone: string;
   address: string;
-  idNumber: string; // "číslo OP"
-  drivingLicense: string;
-  drivingLicenseFrontUrl?: string; // base64 data URL
-  drivingLicenseBackUrl?: string; // base64 data URL
+  id_number: string; // "číslo OP"
+  driving_license: string;
+  driving_license_front_url?: string; // base64 data URL
+  driving_license_back_url?: string; // base64 data URL
 }
 
 export interface ServiceRecord {
@@ -49,15 +47,15 @@ export interface Rental {
   id: string;
   customer_id: string;
   vehicle_id: string;
-  startDate: string; // ISO date string
-  endDate: string; // ISO date string
-  totalPrice: number;
+  start_date: string; // ISO date string
+  end_date: string; // ISO date string
+  total_price: number;
   status: 'upcoming' | 'active' | 'completed';
-  contractDetails: string; // Simple HTML/text representation of the contract
-  startMileage?: number;
-  endMileage?: number;
-  pickupProtocol?: HandoverProtocol;
-  returnProtocol?: HandoverProtocol;
+  contract_details: string; // Simple HTML/text representation of the contract
+  start_mileage?: number;
+  end_mileage?: number;
+  pickup_protocol?: HandoverProtocol;
+  return_protocol?: HandoverProtocol;
 }
 
 export interface InvoiceParty {
@@ -79,14 +77,14 @@ export interface InvoiceItem {
 export interface Invoice {
   id: string;
   rental_id: string;
-  issueDate: string; // ISO date string
-  dueDate: string; // ISO date string
+  issue_date: string; // ISO date string
+  due_date: string; // ISO date string
   amount: number;
   status: 'paid' | 'unpaid';
   supplier: InvoiceParty;
   customer: InvoiceParty;
   items: InvoiceItem[];
-  variableSymbol: string;
+  variable_symbol: string;
 }
 
 export interface Notification {
@@ -97,7 +95,7 @@ export interface Notification {
 
 export interface CustomerInvitation {
   id: string;
-  createdAt: string;
+  created_at: string;
   status: 'pending' | 'completed';
   customer_id?: string;
 }

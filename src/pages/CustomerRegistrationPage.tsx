@@ -193,7 +193,7 @@ const CustomerRegistrationPage: React.FC = () => {
                                <label htmlFor="front" className="cursor-pointer text-center">
                                    <span className="block font-semibold text-blue-600">Přední strana ŘP</span>
                                    {/* FIX: Updated property access to snake_case. */}
-                                   {formData.driving_license_front_url ? <img src={formData.driving_license_front_url} className="h-24 mt-2 rounded-md" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
+                                   {formData.driving_license_front_url ? <img src={formData.driving_license_front_url} className="h-24 mt-2 rounded-md" alt="Přední strana ŘP" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
                                </label>
                                <input id="front" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'driving_license_front_url')} className="hidden" />
                            </div>
@@ -201,7 +201,7 @@ const CustomerRegistrationPage: React.FC = () => {
                                <label htmlFor="back" className="cursor-pointer text-center">
                                    <span className="block font-semibold text-blue-600">Zadní strana ŘP</span>
                                    {/* FIX: Updated property access to snake_case. */}
-                                   {formData.driving_license_back_url ? <img src={formData.driving_license_back_url} className="h-24 mt-2 rounded-md" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
+                                   {formData.driving_license_back_url ? <img src={formData.driving_license_back_url} className="h-24 mt-2 rounded-md" alt="Zadní strana ŘP" /> : <span className="block mt-1 text-xs text-gray-500">Klikněte pro nahrání</span>}
                                </label>
                                <input id="back" type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'driving_license_back_url')} className="hidden" />
                            </div>

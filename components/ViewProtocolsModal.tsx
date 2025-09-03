@@ -1,4 +1,5 @@
 
+
 import React from 'react';
 import Modal from './Modal';
 import type { Rental, HandoverProtocol } from '../types';
@@ -45,12 +46,14 @@ const ViewProtocolsModal: React.FC<ViewProtocolsModalProps> = ({ isOpen, onClose
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Protokoly pro pronájem #${rental.id.toUpperCase()}`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {rental.pickupProtocol ? (
-                <ProtocolDetail protocol={rental.pickupProtocol} title="Předávací protokol" />
+            {/* FIX: Updated property access to snake_case. */}
+            {rental.pickup_protocol ? (
+                <ProtocolDetail protocol={rental.pickup_protocol} title="Předávací protokol" />
             ) : <p>Předávací protokol nebyl nalezen.</p>}
             
-            {rental.returnProtocol ? (
-                <ProtocolDetail protocol={rental.returnProtocol} title="Vracící protokol" />
+            {/* FIX: Updated property access to snake_case. */}
+            {rental.return_protocol ? (
+                <ProtocolDetail protocol={rental.return_protocol} title="Vracící protokol" />
             ) : <p>Vracící protokol nebyl nalezen.</p>}
         </div>
     </Modal>

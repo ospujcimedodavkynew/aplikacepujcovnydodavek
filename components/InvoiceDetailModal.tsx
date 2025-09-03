@@ -1,4 +1,5 @@
 
+
 import React from 'react';
 import Modal from './Modal';
 import { useData } from '../hooks/useDataContext';
@@ -18,13 +19,14 @@ const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({ isOpen, onClose
     };
     
     const emailSubject = `Faktura č. ${invoice.id.toUpperCase()} - ${invoice.supplier.name}`;
+    // FIX: Updated property access to snake_case.
     const emailBody = `Dobrý den,
 
 zde jsou údaje k Vaší faktuře č. ${invoice.id.toUpperCase()} za pronájem vozidla.
 
 Celková částka k úhradě: ${invoice.amount.toLocaleString('cs-CZ')} Kč
-Datum splatnosti: ${new Date(invoice.dueDate).toLocaleDateString('cs-CZ')}
-Variabilní symbol: ${invoice.variableSymbol}
+Datum splatnosti: ${new Date(invoice.due_date).toLocaleDateString('cs-CZ')}
+Variabilní symbol: ${invoice.variable_symbol}
 
 Platební údaje:
 Číslo účtu: ${invoice.supplier.bankAccount}
@@ -66,10 +68,11 @@ Tým ${invoice.supplier.name}
                         <p>{invoice.customer.idNumber}</p>
                     </div>
                     <div className="text-right">
+                        {/* FIX: Updated property access to snake_case. */}
                         <p><strong className="text-gray-600">Číslo faktury:</strong> {invoice.id.toUpperCase()}</p>
-                        <p><strong className="text-gray-600">Datum vystavení:</strong> {new Date(invoice.issueDate).toLocaleDateString('cs-CZ')}</p>
-                        <p><strong className="text-gray-600">Datum splatnosti:</strong> {new Date(invoice.dueDate).toLocaleDateString('cs-CZ')}</p>
-                        <p><strong className="text-gray-600">Variabilní symbol:</strong> {invoice.variableSymbol}</p>
+                        <p><strong className="text-gray-600">Datum vystavení:</strong> {new Date(invoice.issue_date).toLocaleDateString('cs-CZ')}</p>
+                        <p><strong className="text-gray-600">Datum splatnosti:</strong> {new Date(invoice.due_date).toLocaleDateString('cs-CZ')}</p>
+                        <p><strong className="text-gray-600">Variabilní symbol:</strong> {invoice.variable_symbol}</p>
                     </div>
                 </section>
 
