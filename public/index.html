@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Půjčírna Dodávek OS</title>
+    <meta name="description" content="A comprehensive management system for a van rental business, designed for iPad." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          .printable-area, .printable-area * {
+            visibility: visible;
+          }
+          .printable-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: auto;
+            padding: 0;
+            margin: 0;
+          }
+          .no-print {
+            display: none;
+          }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <noscript>Pro spuštění aplikace je potřeba povolit JavaScript.</noscript>
+    <div id="root"></div>
+</body>
+</html>
