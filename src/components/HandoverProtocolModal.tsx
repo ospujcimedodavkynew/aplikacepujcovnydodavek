@@ -18,7 +18,8 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
   const signaturePadRef = useRef<{ getSignatureData: () => string | null }>(null);
   
   const [mileage, setMileage] = useState('');
-  const [fuelLevel, setFuelLevel] = useState(1);
+  // FIX: Renamed state to fuel_level to match type definitions.
+  const [fuel_level, setFuel_level] = useState(1);
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isSigned, setIsSigned] = useState(false);
@@ -51,7 +52,6 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
       setError('Zadejte platný stav kilometrů.');
       return;
     }
-    // FIX: Updated property access to snake_case.
     if (type === 'return' && rental.start_mileage && mileageNumber < rental.start_mileage) {
       setError('Konečný stav kilometrů nemůže být nižší než počáteční.');
       return;
@@ -61,9 +61,10 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
       return;
     }
 
+    // FIX: Changed property fuelLevel to fuel_level to match type definition.
     addHandoverProtocol(rental.id, type, {
       mileage: mileageNumber,
-      fuelLevel,
+      fuel_level,
       notes,
       photos,
       signature: signatureData,
@@ -71,14 +72,12 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
     onClose();
   };
   
-  // FIX: Updated property access to snake_case.
   const isEarlyReturn = type === 'return' && new Date() < new Date(rental.end_date);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="bg-gray-50 p-4 rounded-lg border grid grid-cols-2 gap-4">
-          {/* FIX: Updated property access to snake_case. */}
           <div><p><strong>Zákazník:</strong></p><p className="font-medium">{customer?.full_name}</p></div>
           <div><p><strong>Vozidlo:</strong></p><p className="font-medium">{vehicle?.make} {vehicle?.model}</p></div>
         </div>
@@ -92,12 +91,11 @@ const HandoverProtocolModal: React.FC<HandoverProtocolModalProps> = ({ isOpen, o
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="mileage" className="block text-sm font-medium text-gray-700 mb-1">Stav tachometru (km)</label>
-            {/* FIX: Updated property access to snake_case. */}
             <input id="mileage" type="number" value={mileage} onChange={e => { setMileage(e.target.value); setError(''); }} placeholder={type === 'return' ? `Původně: ${rental.start_mileage || 'N/A'}` : ''} required className="w-full p-2 border rounded-md" />
           </div>
           <div>
             <label htmlFor="fuelLevel" className="block text-sm font-medium text-gray-700 mb-1">Stav paliva</label>
-            <select id="fuelLevel" value={fuelLevel} onChange={e => setFuelLevel(Number(e.target.value))} className="w-full p-2 border rounded-md bg-white">
+            <select id="fuelLevel" value={fuel_level} onChange={e => setFuel_level(Number(e.target.value))} className="w-full p-2 border rounded-md bg-white">
               <option value={1}>Plná nádrž</option>
               <option value={0.75}>3/4 nádrže</option>
               <option value={0.5}>1/2 nádrže</option>

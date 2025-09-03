@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../services/supabaseClient';
@@ -62,7 +63,7 @@ const InvoiceViewerPage: React.FC = () => {
   return (
     <>
       <div className="min-h-screen bg-gray-100 p-4 md:p-8 font-sans">
-        <div id="invoice-viewer-to-print" className="max-w-4xl mx-auto bg-white shadow-2xl rounded-lg">
+        <div id="invoice-viewer-to-print" className="max-w-4xl mx-auto bg-white shadow-2xl rounded-lg printable-area">
           <header className="p-6 bg-gray-800 text-white rounded-t-lg flex justify-between items-center no-print">
             <div className="flex items-center gap-3">
               <LogoIcon className="w-8 h-8 text-blue-400" />
@@ -84,7 +85,7 @@ const InvoiceViewerPage: React.FC = () => {
                 <div className="text-right">
                     <h2 className="text-xl font-semibold">{invoice.supplier.name}</h2>
                     <p>{invoice.supplier.address}</p>
-                    <p>IČO: {invoice.supplier.idNumber}</p>
+                    <p>IČO: {invoice.supplier.id_number}</p>
                 </div>
             </header>
             <section className="grid grid-cols-2 gap-8 my-6">
@@ -92,10 +93,11 @@ const InvoiceViewerPage: React.FC = () => {
                     <h3 className="text-sm font-semibold uppercase text-gray-500 mb-2">Odběratel</h3>
                     <p className="font-bold">{invoice.customer.name}</p>
                     <p>{invoice.customer.address}</p>
-                    <p>IČO: {invoice.customer.idNumber}</p>
+                    <p>IČO: {invoice.customer.id_number}</p>
                 </div>
                 <div className="text-right">
                     <p><strong className="text-gray-600">Číslo faktury:</strong> {invoice.id.toUpperCase()}</p>
+                    {/* FIX: Changed property access to snake_case (issue_date, due_date, variable_symbol). */}
                     <p><strong className="text-gray-600">Datum vystavení:</strong> {new Date(invoice.issue_date).toLocaleDateString('cs-CZ')}</p>
                     <p><strong className="text-gray-600">Datum splatnosti:</strong> {new Date(invoice.due_date).toLocaleDateString('cs-CZ')}</p>
                     <p><strong className="text-gray-600">Variabilní symbol:</strong> {invoice.variable_symbol}</p>
@@ -129,7 +131,7 @@ const InvoiceViewerPage: React.FC = () => {
             </section>
             <footer className="mt-8 pt-6 border-t">
                 <h3 className="text-sm font-semibold uppercase text-gray-500 mb-2">Platební údaje</h3>
-                <p><strong className="text-gray-600">Číslo účtu:</strong> {invoice.supplier.bankAccount}</p>
+                <p><strong className="text-gray-600">Číslo účtu:</strong> {invoice.supplier.bank_account}</p>
                  {invoice.status === 'paid' && (
                     <div className="mt-4 text-center">
                         <p className="text-2xl font-bold text-green-600 uppercase">UHRAZENO</p>

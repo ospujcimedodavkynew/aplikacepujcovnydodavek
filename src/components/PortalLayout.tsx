@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { useCustomerAuth } from '../hooks/useCustomerAuth';
 import { LogoIcon, LogoutIcon } from './Icons';
@@ -20,6 +21,7 @@ const PortalLayout: React.FC<PortalLayoutProps> = ({ children }) => {
             </div>
             <div className="flex items-center">
                 <span className="text-gray-700 mr-4">
+                    {/* FIX: Changed property access to full_name. */}
                     Přihlášen: <span className="font-semibold">{customer?.full_name}</span>
                 </span>
                 <button

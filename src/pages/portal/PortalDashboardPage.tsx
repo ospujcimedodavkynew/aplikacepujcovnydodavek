@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCustomerAuth } from '../../hooks/useCustomerAuth';
@@ -18,6 +19,7 @@ const PortalDashboardPage: React.FC = () => {
       try {
         setLoading(true);
         // RLS ensures only the customer's own data is fetched
+        // FIX: Changed order property from startDate to start_date.
         const { data: rentalsData, error: rentalsError } = await supabase
           .from('rentals')
           .select('*')
@@ -84,6 +86,7 @@ const PortalDashboardPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
+        {/* FIX: Changed property access to full_name. */}
         <h1 className="text-3xl font-bold text-gray-800">Vítejte, {customer?.full_name}!</h1>
         <p className="text-gray-600">Zde naleznete přehled vašich pronájmů a dokumentů.</p>
       </div>
@@ -109,12 +112,15 @@ const PortalDashboardPage: React.FC = () => {
                   <tr key={rental.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <p className="font-semibold text-gray-800">{vehicle?.make} {vehicle?.model}</p>
+                      {/* FIX: Changed property access to license_plate. */}
                       <p className="text-sm text-gray-500">{vehicle?.license_plate}</p>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {/* FIX: Changed property access to start_date and end_date. */}
                       {new Date(rental.start_date).toLocaleDateString('cs-CZ')} - {new Date(rental.end_date).toLocaleDateString('cs-CZ')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800">
+                      {/* FIX: Changed property access to total_price. */}
                       {rental.total_price.toLocaleString('cs-CZ')} Kč
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

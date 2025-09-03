@@ -1,3 +1,4 @@
+
 import { createClient } from '@supabase/supabase-js';
 import type { Vehicle, Customer, Rental, Invoice, ServiceRecord, CustomerInvitation } from '../types';
 import { BUSINESS_INFO } from '../constants';
@@ -48,7 +49,8 @@ export interface Database {
         Update: Partial<Omit<CustomerInvitation, 'id' | 'created_at'>>;
       };
       settings: {
-        Row: { id: number; billing_info: typeof BUSINESS_INFO };
+        // FIX: Replaced 'any' with a specific type and allowed null to improve type safety and resolve Supabase client typing issues.
+        Row: { id: number; billing_info: typeof BUSINESS_INFO | null };
         Insert: { id: number; billing_info: typeof BUSINESS_INFO };
         Update: { id?: number; billing_info?: typeof BUSINESS_INFO };
       };

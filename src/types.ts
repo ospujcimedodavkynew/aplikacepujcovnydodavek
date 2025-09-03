@@ -38,7 +38,8 @@ export interface ServiceRecord {
 export interface HandoverProtocol {
   timestamp: string; // ISO date string
   mileage: number;
-  fuelLevel: number; // 0, 0.25, 0.5, 0.75, 1
+  // FIX: Renamed fuelLevel to fuel_level to match database schema.
+  fuel_level: number; // 0, 0.25, 0.5, 0.75, 1
   notes: string;
   photos: string[]; // Array of base64 data URLs
   signature: string; // base64 data URL
@@ -62,16 +63,19 @@ export interface Rental {
 export interface InvoiceParty {
   name: string;
   address: string;
-  idNumber?: string;
+  // FIX: Renamed idNumber to id_number to match database schema.
+  id_number?: string;
   phone?: string;
   email?: string;
-  bankAccount?: string;
+  // FIX: Renamed bankAccount to bank_account to match database schema.
+  bank_account?: string;
 }
 
 export interface InvoiceItem {
   description: string;
   quantity: number;
-  unitPrice: number;
+  // FIX: Renamed unitPrice to unit_price to match database schema.
+  unit_price: number;
   total: number;
 }
 

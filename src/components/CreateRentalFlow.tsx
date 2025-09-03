@@ -1,3 +1,5 @@
+
+
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useData } from '../hooks/useDataContext';
 import type { Customer, Vehicle } from '../types';
@@ -27,6 +29,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
   
   // Data State
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  // FIX: Updated newCustomer state to use snake_case properties.
   const [newCustomer, setNewCustomer] = useState({ full_name: '', email: '', phone: '', address: '', id_number: '', driving_license: '' });
   const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
   const [customerSearch, setCustomerSearch] = useState('');
@@ -42,6 +45,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
   
   const filteredCustomers = useMemo(() => {
     if (!customerSearch) return [];
+    // FIX: Changed property access to full_name.
     return customers.filter(c => c.full_name.toLowerCase().includes(customerSearch.toLowerCase()));
   }, [customers, customerSearch]);
 
@@ -50,6 +54,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
     const requestedStart = new Date(startDate);
     const requestedEnd = new Date(endDate);
     if (requestedStart >= requestedEnd) return [];
+    // FIX: Changed property access to snake_case (end_date, start_date).
     return vehicles.filter(v => !rentals.some(r => r.vehicle_id === v.id && r.status !== 'completed' && new Date(startDate) < new Date(r.end_date) && new Date(endDate) > new Date(r.start_date)));
   }, [vehicles, rentals, startDate, endDate]);
 
@@ -107,6 +112,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
 
   const handleNewCustomerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // FIX: The newCustomer object now has snake_case properties, matching the expected type for addCustomer.
     const createdCustomer = await addCustomer(newCustomer);
     if (createdCustomer) {
         setSelectedCustomer(createdCustomer);
@@ -138,6 +144,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
             <p>uzavřená dle § 2201 a násl. zákona č. 89/2012 Sb., občanský zákoník</p>
             <h5>1. Smluvní strany</h5>
             <p><strong>Pronajímatel:</strong> {BUSINESS_INFO.name}, {BUSINESS_INFO.address}, IČO: {BUSINESS_INFO.ico}</p>
+            {/* FIX: Changed property access to snake_case (full_name, id_number). */}
             <p><strong>Nájemce:</strong> {selectedCustomer.full_name}, {selectedCustomer.address}, Č. OP: {selectedCustomer.id_number}</p>
             <h5>2. Předmět a účel nájmu</h5>
             <p>Pronajímatel přenechává nájemci do dočasného užívání motorové vozidlo (dále jen „vozidlo“), jehož specifikace bude uvedena v předávacím protokolu. Nájemce se zavazuje platit za užívání vozidla nájemné.</p>
@@ -170,6 +177,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
       return;
     }
     
+    // FIX: Changed property access to snake_case for customer and vehicle details.
     const contractHtml = `
       <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 20px auto; padding: 40px; border: 1px solid #eee;">
         <h1 style="text-align: center; color: #1a1a1a; margin-bottom: 40px;">Smlouva o nájmu dopravního prostředku</h1>
@@ -203,6 +211,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
       </div>
     `;
 
+    // FIX: Changed object properties to snake_case to match the expected type for addRental.
     const newRental = await addRental({
       customer_id: selectedCustomer.id,
       vehicle_id: selectedVehicle.id,
@@ -250,12 +259,14 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
                             <>
                                 <input type="text" placeholder="Vyhledat existujícího zákazníka..." value={customerSearch} onChange={e => setCustomerSearch(e.target.value)} className="w-full p-3 border rounded-lg mb-3" />
                                 <div className="space-y-2 max-h-40 overflow-y-auto">
+                                    {/* FIX: Changed property access to full_name. */}
                                     {filteredCustomers.map(c => <div key={c.id} onClick={() => { setSelectedCustomer(c); setCustomerSearch(''); }} className="p-3 border rounded-lg cursor-pointer hover:bg-blue-50 hover:border-blue-300"><p className="font-semibold">{c.full_name}</p></div>)}
                                 </div>
                                 <button onClick={() => setIsCreatingCustomer(true)} className="text-sm text-blue-600 hover:underline mt-2">... nebo vytvořit nového</button>
                             </>
                         ) : (
                             <form onSubmit={handleNewCustomerSubmit} className="space-y-3 p-4 bg-gray-50 rounded-lg border">
+                                {/* FIX: Updated form field names and state handling to use snake_case. */}
                                 <input name="full_name" value={newCustomer.full_name} onChange={e => setNewCustomer({...newCustomer, full_name: e.target.value})} placeholder="Jméno a příjmení" required className="w-full p-2 border rounded-md" />
                                 <input name="address" value={newCustomer.address} onChange={e => setNewCustomer({...newCustomer, address: e.target.value})} placeholder="Adresa" required className="w-full p-2 border rounded-md" />
                                 <div className="flex gap-3"><input name="email" value={newCustomer.email} onChange={e => setNewCustomer({...newCustomer, email: e.target.value})} type="email" placeholder="Email" required className="w-full p-2 border rounded-md" /><input name="phone" value={newCustomer.phone} onChange={e => setNewCustomer({...newCustomer, phone: e.target.value})} placeholder="Telefon" required className="w-full p-2 border rounded-md" /></div>
@@ -290,6 +301,7 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
                             </div>
                         </div>
                         <div className="space-y-2 max-h-48 overflow-y-auto mt-4">
+                            {/* FIX: Changed property access to license_plate. */}
                             {availableVehicles.length > 0 ? availableVehicles.map(v => <div key={v.id} onClick={() => setSelectedVehicle(v)} className={`p-3 border rounded-lg cursor-pointer ${selectedVehicle?.id === v.id ? 'bg-blue-100 border-blue-400 ring-2 ring-blue-200' : 'hover:bg-gray-50'}`}><p className="font-semibold">{v.make} {v.model}</p><p className="text-sm text-gray-500">{v.license_plate} - {v.pricing.day.toLocaleString('cs-CZ')} Kč/den</p></div>) : <p className="p-4 text-center text-gray-500 bg-gray-50 rounded-lg">Pro vybrané období nejsou dostupná žádná vozidla.</p>}
                         </div>
                     </section>
@@ -311,10 +323,12 @@ export const CreateRentalFlow: React.FC<CreateRentalFlowProps> = ({ isOpen, onCl
                         <h3 className="text-2xl font-bold text-gray-800 border-b pb-3">Souhrn</h3>
                         <div>
                             <div className="flex items-center gap-3 text-gray-600"><CustomersIcon className="w-6 h-6"/> <span className="font-semibold">Zákazník</span></div>
+                            {/* FIX: Changed property access to full_name. */}
                             {selectedCustomer ? <div className="p-3 bg-white mt-2 rounded-lg border"><p className="font-bold">{selectedCustomer.full_name}</p><p className="text-sm text-gray-500">{selectedCustomer.email}</p></div> : <p className="text-sm text-gray-500 mt-1">Nevybrán</p>}
                         </div>
                         <div>
                             <div className="flex items-center gap-3 text-gray-600"><FleetIcon className="w-6 h-6"/> <span className="font-semibold">Vozidlo</span></div>
+                            {/* FIX: Changed property access to license_plate. */}
                             {selectedVehicle ? <div className="p-3 bg-white mt-2 rounded-lg border"><p className="font-bold">{selectedVehicle.make} {selectedVehicle.model}</p><p className="text-sm text-gray-500">{selectedVehicle.license_plate}</p></div> : <p className="text-sm text-gray-500 mt-1">Nevybráno</p>}
                         </div>
                          <div>

@@ -21,7 +21,8 @@ const ProtocolDetail: React.FC<{ protocol: HandoverProtocol; title: string }> = 
             <h3 className="text-xl font-semibold text-gray-800 border-b pb-2">{title}</h3>
             <p><strong>Datum:</strong> {new Date(protocol.timestamp).toLocaleString('cs-CZ')}</p>
             <p><strong>Stav tachometru:</strong> {protocol.mileage.toLocaleString('cs-CZ')} km</p>
-            <p><strong>Stav paliva:</strong> {fuelLevelText(protocol.fuelLevel)}</p>
+            {/* FIX: Changed property fuelLevel to fuel_level to match type definition. */}
+            <p><strong>Stav paliva:</strong> {fuelLevelText(protocol.fuel_level)}</p>
             <p><strong>Poznámky:</strong> {protocol.notes || 'Žádné'}</p>
             <div>
                 <p><strong>Fotodokumentace:</strong></p>
@@ -46,12 +47,10 @@ const ViewProtocolsModal: React.FC<ViewProtocolsModalProps> = ({ isOpen, onClose
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Protokoly pro pronájem #${rental.id.toUpperCase()}`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* FIX: Updated property access to snake_case. */}
             {rental.pickup_protocol ? (
                 <ProtocolDetail protocol={rental.pickup_protocol} title="Předávací protokol" />
             ) : <p>Předávací protokol nebyl nalezen.</p>}
             
-            {/* FIX: Updated property access to snake_case. */}
             {rental.return_protocol ? (
                 <ProtocolDetail protocol={rental.return_protocol} title="Vracící protokol" />
             ) : <p>Vracící protokol nebyl nalezen.</p>}

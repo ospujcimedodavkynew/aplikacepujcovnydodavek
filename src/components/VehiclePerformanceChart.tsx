@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef } from 'react';
 import type { Vehicle } from '../types';
 import { useData } from '../hooks/useDataContext';
@@ -24,6 +25,7 @@ const VehiclePerformanceChart: React.FC<VehiclePerformanceChartProps> = ({ vehic
     const now = new Date();
     
     const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+    // FIX: Changed property access to service_history.
     let cumulativeCost = vehicle.service_history
       .filter(s => new Date(s.date) < twelveMonthsAgo)
       .reduce((sum, s) => sum + s.cost, 0);
@@ -41,13 +43,17 @@ const VehiclePerformanceChart: React.FC<VehiclePerformanceChartProps> = ({ vehic
         .filter(r => 
           r.vehicle_id === vehicle.id && 
           r.status === 'completed' && 
+          // FIX: Changed property access to end_date.
           new Date(r.end_date) >= firstDay && 
+          // FIX: Changed property access to end_date.
           new Date(r.end_date) <= lastDay
         )
+        // FIX: Changed property access to total_price.
         .reduce((sum, r) => sum + r.total_price, 0);
       revenueData.push(monthlyRevenue);
 
       // Calculate cumulative cost up to this month
+      // FIX: Changed property access to service_history.
       const monthlyCosts = vehicle.service_history
         .filter(s => {
           const serviceDate = new Date(s.date);

@@ -189,7 +189,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const updateVehicle = async (updatedVehicle: Vehicle) => {
-    // FIX: Updated property access to snake_case.
     const { id, service_history, ...updateData } = updatedVehicle;
     const { error } = await supabase.from('vehicles').update(updateData).eq('id', id);
     if (error) {
@@ -227,7 +226,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const addRental = async (rental: Omit<Rental, 'id' | 'status' | 'start_mileage' | 'end_mileage' | 'pickup_protocol' | 'return_protocol'>): Promise<Rental | null> => {
     const now = new Date();
-    // FIX: Updated property access to snake_case.
     const startDate = new Date(rental.start_date);
     const status = startDate <= now ? 'active' : 'upcoming';
     const newRentalData = { ...rental, status };
@@ -261,7 +259,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const vs = `${issueDate.getFullYear()}${(invoices.length + 1).toString().padStart(4, '0')}`;
 
     const newInvoice: Omit<Invoice, 'id'> = {
-      // FIX: Updated property access to snake_case.
       rental_id: rental.id,
       issue_date: issueDate.toISOString().split('T')[0],
       due_date: dueDate.toISOString().split('T')[0],
@@ -270,22 +267,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       supplier: {
         name: billingInfo.name,
         address: billingInfo.address,
-        idNumber: billingInfo.ico,
-        bankAccount: billingInfo.bankAccount,
+// FIX: Renamed idNumber to id_number and bankAccount to bank_account to match type definitions.
+        id_number: billingInfo.ico,
+        bank_account: billingInfo.bankAccount,
         email: billingInfo.contactEmail,
       },
       customer: {
         name: customer.full_name,
         address: customer.address,
-        idNumber: customer.id_number,
+// FIX: Renamed idNumber to id_number to match type definitions.
+        id_number: customer.id_number,
         email: customer.email,
         phone: customer.phone,
       },
       items: [{
-        // FIX: Updated property access to snake_case.
         description: `Pronájem vozidla ${vehicle.make} ${vehicle.model} (${new Date(rental.start_date).toLocaleDateString('cs-CZ')} - ${new Date(rental.end_date).toLocaleDateString('cs-CZ')})`,
         quantity: 1,
-        unitPrice: rental.total_price,
+// FIX: Renamed unitPrice to unit_price to match type definitions.
+        unit_price: rental.total_price,
         total: rental.total_price,
       }],
       variable_symbol: vs,
@@ -308,7 +307,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } else if (data) {
             setVehicles(prev => prev.map(v => 
                 v.id === vehicleId 
-                // FIX: Updated property access to snake_case.
                 ? { ...v, service_history: [...v.service_history, data] }
                 : v
             ));
@@ -336,7 +334,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (type === 'pickup') {
       updatedRentalData = {
         status: 'active',
-        // FIX: Updated property access to snake_case.
         start_date: new Date().toISOString(),
         start_mileage: protocolData.mileage,
         pickup_protocol: newProtocol,
@@ -345,7 +342,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const actualEndDate = new Date();
       updatedRentalData = {
         status: 'completed',
-        // FIX: Updated property access to snake_case.
         end_date: actualEndDate < new Date(rental.end_date) ? actualEndDate.toISOString() : rental.end_date,
         end_mileage: protocolData.mileage,
         return_protocol: newProtocol,
@@ -367,7 +363,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
   
   const startRental = async (rentalId: string, mileage: number) => {
-    // FIX: Updated property access to snake_case.
     const updateData = { status: 'active' as 'active', start_date: new Date().toISOString(), start_mileage: mileage };
     const { data, error } = await supabase.from('rentals').update(updateData).eq('id', rentalId).select().single();
     if (error) {

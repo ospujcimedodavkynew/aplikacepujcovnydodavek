@@ -14,7 +14,7 @@ const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({ isOpen, onClose
     const { updateInvoiceStatus } = useData();
 
     const handlePrint = () => {
-        const printContents = document.querySelector('.printable-area')?.innerHTML;
+        const printContents = document.getElementById("invoice-to-print")?.innerHTML;
         const originalContents = document.body.innerHTML;
         if (printContents) {
             document.body.innerHTML = printContents;
@@ -25,7 +25,6 @@ const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({ isOpen, onClose
     };
     
     const emailSubject = `Faktura č. ${invoice.id.toUpperCase()} - ${invoice.supplier.name}`;
-    // FIX: Updated property access to snake_case.
     const emailBody = `Dobrý den,
 
 zde jsou údaje k Vaší faktuře č. ${invoice.id.toUpperCase()} za pronájem vozidla.
@@ -35,7 +34,8 @@ Datum splatnosti: ${new Date(invoice.due_date).toLocaleDateString('cs-CZ')}
 Variabilní symbol: ${invoice.variable_symbol}
 
 Platební údaje:
-Číslo účtu: ${invoice.supplier.bankAccount}
+// FIX: Changed bankAccount to bank_account to match type definition.
+Číslo účtu: ${invoice.supplier.bank_account}
 
 V případě dotazů nás neváhejte kontaktovat.
 
@@ -52,8 +52,8 @@ Tým ${invoice.supplier.name}
         onClose={onClose} 
         title={`Faktura č. ${invoice.id.toUpperCase()}`}
     >
-        <div className="printable-area">
-            <div className="p-8 bg-white text-gray-800 font-sans">
+        <div>
+            <div id="invoice-to-print" className="p-8 bg-white text-gray-800 font-sans printable-area">
                 <header className="flex justify-between items-start pb-6 border-b-2 border-gray-800">
                     <div>
                         <h1 className="text-4xl font-bold text-gray-900">FAKTURA</h1>
@@ -62,7 +62,7 @@ Tým ${invoice.supplier.name}
                     <div className="text-right">
                         <h2 className="text-xl font-semibold">{invoice.supplier.name}</h2>
                         <p>{invoice.supplier.address}</p>
-                        <p>{invoice.supplier.idNumber}</p>
+                        <p>{invoice.supplier.id_number}</p>
                     </div>
                 </header>
 
@@ -71,10 +71,9 @@ Tým ${invoice.supplier.name}
                         <h3 className="text-sm font-semibold uppercase text-gray-500 mb-2">Odběratel</h3>
                         <p className="font-bold">{invoice.customer.name}</p>
                         <p>{invoice.customer.address}</p>
-                        <p>{invoice.customer.idNumber}</p>
+                        <p>{invoice.customer.id_number}</p>
                     </div>
                     <div className="text-right">
-                        {/* FIX: Updated property access to snake_case. */}
                         <p><strong className="text-gray-600">Číslo faktury:</strong> {invoice.id.toUpperCase()}</p>
                         <p><strong className="text-gray-600">Datum vystavení:</strong> {new Date(invoice.issue_date).toLocaleDateString('cs-CZ')}</p>
                         <p><strong className="text-gray-600">Datum splatnosti:</strong> {new Date(invoice.due_date).toLocaleDateString('cs-CZ')}</p>
@@ -112,7 +111,7 @@ Tým ${invoice.supplier.name}
 
                 <footer className="mt-8 pt-6 border-t">
                     <h3 className="text-sm font-semibold uppercase text-gray-500 mb-2">Platební údaje</h3>
-                    <p><strong className="text-gray-600">Číslo účtu:</strong> {invoice.supplier.bankAccount}</p>
+                    <p><strong className="text-gray-600">Číslo účtu:</strong> {invoice.supplier.bank_account}</p>
                      {invoice.status === 'paid' && (
                         <div className="mt-4 text-center">
                             <p className="text-2xl font-bold text-green-600 uppercase">UHRAZENO</p>
